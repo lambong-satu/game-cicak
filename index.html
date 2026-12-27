@@ -117,10 +117,6 @@ function ciptaSerangga(jenis){
 }
 
 function mulaGame(minit){
-  if ('speechSynthesis' in window) {
-  const unlock = new SpeechSynthesisUtterance('');
-  window.speechSynthesis.speak(unlock);
-}
   if(audioCtx.state==='suspended')audioCtx.resume();
   skor=0;nyawa=3;bakiSaat=minit*60;sedangMain=true;serangga=[];popups=[];lidah.active=false;cicak.sakit=0;
   skorEl.innerText=skor;kemaskiniNyawa();kemaskiniMasa();
@@ -169,7 +165,7 @@ function loop(){
       const s=serangga[i];
       if(Math.hypot(tx-s.x,ty-s.y)<36){
         const jenis=s.jenis;serangga.splice(i,1);lidah.out=false;
-                if(jenis==='nyamuk'){
+        if(jenis==='nyamuk'){
           skor++;skorEl.innerText=skor;bunyiKesan('hap');
           popups.push({x:s.x,y:s.y,a:1,teks:'Happp! 😋',warna:'#4caf50'});
           setTimeout(()=>{if(sedangMain)ciptaSerangga('nyamuk')},600);
