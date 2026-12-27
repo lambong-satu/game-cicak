@@ -7,7 +7,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#8bc34a">
-<script src="https://unpkg.com"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
 body{background:#f4ebd9 radial-gradient(#e0d4be 1px,transparent 1px);background-size:20px 20px;overflow:hidden;font-family:sans-serif}
@@ -46,7 +45,7 @@ input{width:100%;padding:12px;font-size:22px;text-align:center;letter-spacing:4p
 <div id="skrinMula" class="overlay">
   <div class="card">
     <h1>🦎 Cicak di Dinding</h1>
-    <p>Tangkap <b>nyamuk 🦟</b> & elak <b>tebuan 🐝</b>.<br>Pilih cara bermain:</p>
+    <p>Tangkap <b>nyamuk 🦟</b> & elak <b>tebuan 🐝</b>.<br>Pilih mod permainan:</p>
     <button type="button" class="btn btn-big" onclick="bukaPilihanSolo()">🎮 Main Solo (1 Pemain)</button>
     <button type="button" class="btn btn-b btn-big" style="margin-bottom:0" onclick="bukaPilihanOnline()">🌐 2 Pemain Online</button>
   </div>
@@ -119,6 +118,10 @@ input{width:100%;padding:12px;font-size:22px;text-align:center;letter-spacing:4p
 </div>
 
 <canvas id="c"></canvas>
+
+<!-- Muatkan PeerJS secara asynchronous supaya tidak menyekat paparan halaman -->
+<script src="https://unpkg.com" defer></script>
+
 <script>
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
 let w,h,sedangMain=false,timerInt=null,laguInt=null,syncInt=null,muzikOn=true,notaIdx=0;
@@ -228,6 +231,13 @@ function bukaHost(){
   sembunyiSemuaSkrin();
   document.getElementById('skrinHost').classList.remove('hidden');
   document.getElementById('pilihMasaHost').classList.add('hidden');
+
+  if(typeof Peer==='undefined'){
+    document.getElementById('paparKod').innerText='----';
+    document.getElementById('statusHost').innerText='Ralat: Pustaka online belum dimuatkan. Semak internet anda.';
+    return;
+  }
+
   document.getElementById('statusHost').innerText='Menjana kod bilik...';
   kodBilik=String(Math.floor(1000+Math.random()*9000));
   document.getElementById('paparKod').innerText=kodBilik;
@@ -243,7 +253,7 @@ function bukaHost(){
     setupConnHost();
   });
   peer.on('error',()=>{
-    document.getElementById('statusHost').innerText='Ralat sambungan. Cuba lagi.';
+    document.getElementById('statusHost').innerText='Ralat sambungan. Cuba tekan Batal dan Cipta semula.';
   });
 }
 
@@ -257,6 +267,10 @@ function bukaJoin(){
 
 function sambungBilik(){
   initAudio();
+  if(typeof Peer==='undefined'){
+    document.getElementById('statusJoin').innerText='Ralat: Pustaka online gagal dimuatkan.';
+    return;
+  }
   const kod=document.getElementById('inputKod').value.trim();
   if(kod.length!==4){document.getElementById('statusJoin').innerText='Sila masukkan 4 angka.';return}
   document.getElementById('statusJoin').innerText='Menyambung ke bilik '+kod+'...';
