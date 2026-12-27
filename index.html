@@ -7,12 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#8bc34a">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%238bc34a'/%3E%3Ccircle cx='50' cy='52' r='30' fill='%23aed581'/%3E%3Ccircle cx='38' cy='40' r='8' fill='white'/%3E%3Ccircle cx='62' cy='40' r='8' fill='white'/%3E%3Ccircle cx='38' cy='40' r='4' fill='black'/%3E%3Ccircle cx='62' cy='40' r='4' fill='black'/%3E%3Cpath d='M 40 62 Q 50 72 60 62' stroke='%2333691e' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%238bc34a'/%3E%3Ccircle cx='50' cy='52' r='30' fill='%23aed581'/%3E%3Ccircle cx='38' cy='40' r='8' fill='white'/%3E%3Ccircle cx='62' cy='40' r='8' fill='white'/%3E%3Ccircle cx='38' cy='40' r='4' fill='black'/%3E%3Ccircle cx='62' cy='40' r='4' fill='black'/%3E%3Cpath d='M 40 62 Q 50 72 60 62' stroke='%2333691e' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
-body{background:#f4ebd9 radial-gradient(#e0d4be 1px,transparent 1px);background-size:20px 20px;overflow:hidden;font-family:sans-serif;touch-action:none}
-canvas{display:block;width:100vw;height:100vh}
+body{background:#f4ebd9 radial-gradient(#e0d4be 1px,transparent 1px);background-size:20px 20px;overflow:hidden;font-family:sans-serif}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
 #ui{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:6px}
 .badge{background:rgba(255,255,255,.95);padding:8px 14px;border-radius:20px;font-size:18px;font-weight:bold;color:#4a3b2c;box-shadow:0 3px 8px rgba(0,0,0,.1);border:2px solid #8bc34a}
 #btnMuzik{pointer-events:auto;cursor:pointer;background:#fff;border:2px solid #ff9800;border-radius:50%;width:42px;height:42px;font-size:20px}
@@ -21,7 +19,7 @@ canvas{display:block;width:100vw;height:100vh}
 h1{color:#558b2f;font-size:26px;margin-bottom:10px}
 p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
 .btn-group{display:flex;gap:10px;justify-content:center}
-.btn{background:#8bc34a;color:#fff;border:none;padding:14px 10px;font-size:17px;font-weight:bold;border-radius:15px;cursor:pointer;box-shadow:0 4px 0 #689f38;flex:1}
+.btn{background:#8bc34a;color:#fff;border:none;padding:14px 10px;font-size:17px;font-weight:bold;border-radius:15px;cursor:pointer;box-shadow:0 4px 0 #689f38;flex:1;-webkit-tap-highlight-color:transparent}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #689f38}
 .btn-o{background:#ff9800;box-shadow:0 4px 0 #e65100}
 .hidden{display:none!important}
@@ -33,7 +31,7 @@ p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
   <div class="badge">🦟 <span id="skor">0</span></div>
   <div class="badge">⏱️ <span id="masa">01:00</span></div>
   <div class="badge" id="nyawa">❤️❤️❤️</div>
-  <button id="btnMuzik" onclick="toggleMuzik()">🔊</button>
+  <button type="button" id="btnMuzik" onclick="toggleMuzik()">🔊</button>
 </div>
 
 <div id="skrinMula" class="overlay">
@@ -41,9 +39,9 @@ p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
     <h1>🦎 Cicak di Dinding</h1>
     <p>Tangkap <b>nyamuk 🦟</b>.<br>Elak <b>tebuan 🐝</b> (3x kena kalah!).<br><br>Pilih masa permainan:</p>
     <div class="btn-group">
-      <button class="btn" onclick="mulaGame(1)">1 Minit</button>
-      <button class="btn btn-o" onclick="mulaGame(2)">2 Minit</button>
-      <button class="btn" onclick="mulaGame(3)">3 Minit</button>
+      <button type="button" class="btn" onclick="mulaGame(1)">1 Minit</button>
+      <button type="button" class="btn btn-o" onclick="mulaGame(2)">2 Minit</button>
+      <button type="button" class="btn" onclick="mulaGame(3)">3 Minit</button>
     </div>
   </div>
 </div>
@@ -53,7 +51,7 @@ p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
     <h1 id="tajukTamat">Masa Tamat!</h1>
     <p>Jumlah nyamuk ditangkap:</p>
     <div style="font-size:42px;font-weight:bold;color:#ff5722;margin-bottom:20px">🦟 <span id="skorAkhir">0</span></div>
-    <button class="btn" style="width:100%" onclick="kembaliMenu()">Main Semula 🔄</button>
+    <button type="button" class="btn" style="width:100%" onclick="kembaliMenu()">Main Semula 🔄</button>
   </div>
 </div>
 
@@ -61,15 +59,25 @@ p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
 <script>
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),skorEl=document.getElementById('skor'),masaEl=document.getElementById('masa'),nyawaEl=document.getElementById('nyawa');
 let w,h,skor=0,nyawa=3,bakiSaat=60,sedangMain=false,timerInt=null,laguInt=null,muzikOn=true,notaIdx=0;
+let audioCtx=null;
 const cicak={x:0,y:0,angle:-Math.PI/2,tail:0,sakit:0},lidah={active:false,len:0,max:0,out:true,speed:38};
 let serangga=[],popups=[];
 
 function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;cicak.x=w/2;cicak.y=h/2}
 window.addEventListener('resize',resize);resize();
 
-const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+function initAudio(){
+  try{
+    if(!audioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC)audioCtx=new AC();
+    }
+    if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+  }catch(e){}
+}
+
 function bunyiKesan(jenis){
-  if(!muzikOn)return;
+  if(!muzikOn||!audioCtx)return;
   try{
     if(audioCtx.state==='suspended')audioCtx.resume();
     const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -91,7 +99,7 @@ const melodi=[{f:392,d:.3},{f:330,d:.3},{f:392,d:.3},{f:330,d:.3},{f:392,d:.3},{
 function mulaLagu(){
   clearInterval(laguInt);notaIdx=0;
   laguInt=setInterval(()=>{
-    if(!sedangMain||!muzikOn)return;
+    if(!sedangMain||!muzikOn||!audioCtx)return;
     const n=melodi[notaIdx];
     if(n.f>0){
       try{
@@ -117,7 +125,7 @@ function ciptaSerangga(jenis){
 }
 
 function mulaGame(minit){
-  if(audioCtx.state==='suspended')audioCtx.resume();
+  initAudio();
   skor=0;nyawa=3;bakiSaat=minit*60;sedangMain=true;serangga=[];popups=[];lidah.active=false;cicak.sakit=0;
   skorEl.innerText=skor;kemaskiniNyawa();kemaskiniMasa();
   document.getElementById('skrinMula').classList.add('hidden');
@@ -146,6 +154,7 @@ function kembaliMenu(){
 
 canvas.addEventListener('pointerdown',e=>{
   if(!sedangMain||lidah.active)return;
+  initAudio();
   const dx=e.clientX-cicak.x,dy=e.clientY-cicak.y;
   cicak.angle=Math.atan2(dy,dx);lidah.active=true;lidah.out=true;lidah.len=0;lidah.max=Math.hypot(dx,dy);
 });
