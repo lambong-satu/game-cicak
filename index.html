@@ -68,7 +68,7 @@ function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerH
 window.addEventListener('resize',resize);resize();
 
 const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-unction bunyiKesan(jenis){
+function bunyiKesan(jenis){
   if(!muzikOn)return;
   try{
     if(audioCtx.state==='suspended')audioCtx.resume();
