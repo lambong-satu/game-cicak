@@ -120,7 +120,7 @@ input{width:100%;padding:12px;font-size:22px;text-align:center;letter-spacing:4p
 <canvas id="c"></canvas>
 
 <!-- Muatkan PeerJS secara asynchronous supaya tidak menyekat paparan halaman -->
-<script src="https://unpkg.com" defer></script>
+<script src="https://unpkg.com" onerror="var s=document.createElement('script');s.src='https://cloudflare.com;"></script>
 
 <script>
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
