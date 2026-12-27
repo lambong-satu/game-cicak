@@ -7,64 +7,142 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#8bc34a">
+<script src="https://unpkg.com"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
 body{background:#f4ebd9 radial-gradient(#e0d4be 1px,transparent 1px);background-size:20px 20px;overflow:hidden;font-family:sans-serif}
 canvas{display:block;width:100vw;height:100vh;touch-action:none}
-#ui{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:6px}
-.badge{background:rgba(255,255,255,.95);padding:8px 14px;border-radius:20px;font-size:18px;font-weight:bold;color:#4a3b2c;box-shadow:0 3px 8px rgba(0,0,0,.1);border:2px solid #8bc34a}
-#btnMuzik{pointer-events:auto;cursor:pointer;background:#fff;border:2px solid #ff9800;border-radius:50%;width:42px;height:42px;font-size:20px}
+#ui{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:6px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.95);padding:6px 12px;border-radius:20px;font-size:15px;font-weight:bold;color:#4a3b2c;box-shadow:0 3px 8px rgba(0,0,0,.1);border:2px solid #8bc34a}
+.badge-p2{border-color:#2196f3;color:#0d47a1}
+#btnMuzik{pointer-events:auto;cursor:pointer;background:#fff;border:2px solid #ff9800;border-radius:50%;width:38px;height:38px;font-size:18px}
 .overlay{position:absolute;inset:0;background:rgba(244,235,217,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center}
-.card{background:#fff;padding:25px;border-radius:25px;box-shadow:0 10px 25px rgba(0,0,0,.15);border:4px solid #8bc34a;max-width:360px;width:100%}
-h1{color:#558b2f;font-size:26px;margin-bottom:10px}
-p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
-.btn-group{display:flex;gap:10px;justify-content:center}
-.btn{background:#8bc34a;color:#fff;border:none;padding:14px 10px;font-size:17px;font-weight:bold;border-radius:15px;cursor:pointer;box-shadow:0 4px 0 #689f38;flex:1;-webkit-tap-highlight-color:transparent}
+.card{background:#fff;padding:24px;border-radius:25px;box-shadow:0 10px 25px rgba(0,0,0,.15);border:4px solid #8bc34a;max-width:360px;width:100%}
+h1{color:#558b2f;font-size:25px;margin-bottom:8px}
+p{color:#5d4037;font-size:15px;margin-bottom:18px;line-height:1.4}
+.btn-group{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.btn{background:#8bc34a;color:#fff;border:none;padding:14px 12px;font-size:16px;font-weight:bold;border-radius:15px;cursor:pointer;box-shadow:0 4px 0 #689f38;flex:1;-webkit-tap-highlight-color:transparent}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #689f38}
+.btn-big{display:block;width:100%;padding:16px;font-size:18px;margin-bottom:12px}
 .btn-o{background:#ff9800;box-shadow:0 4px 0 #e65100}
+.btn-b{background:#2196f3;box-shadow:0 4px 0 #1565c0}
+.btn-g{background:#9e9e9e;box-shadow:0 4px 0 #616161}
+.kod-box{font-size:34px;font-weight:bold;letter-spacing:6px;color:#2e7d32;background:#f1f8e9;padding:10px;border-radius:14px;border:2px dashed #8bc34a;margin:10px 0;user-select:all;-webkit-user-select:all}
+input{width:100%;padding:12px;font-size:22px;text-align:center;letter-spacing:4px;font-weight:bold;border:3px solid #2196f3;border-radius:14px;margin-bottom:12px;outline:none;user-select:text;-webkit-user-select:text}
+.status{font-size:13px;color:#e65100;font-weight:bold;margin-top:6px;min-height:18px}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 
 <div id="ui">
-  <div class="badge">🦟 <span id="skor">0</span></div>
+  <div class="badge" id="uiP1">🟢 <span id="skor1">0</span> | <span id="nyawa1">❤️❤️❤️</span></div>
   <div class="badge">⏱️ <span id="masa">01:00</span></div>
-  <div class="badge" id="nyawa">❤️❤️❤️</div>
+  <div class="badge badge-p2 hidden" id="uiP2">🔵 <span id="skor2">0</span> | <span id="nyawa2">❤️❤️❤️</span></div>
   <button type="button" id="btnMuzik" onclick="toggleMuzik()">🔊</button>
 </div>
 
+<!-- 1. SKRIN AWAL: PILIH MOD -->
 <div id="skrinMula" class="overlay">
   <div class="card">
     <h1>🦎 Cicak di Dinding</h1>
-    <p>Tangkap <b>nyamuk 🦟</b>.<br>Elak <b>tebuan 🐝</b> (3x kena kalah!).<br><br>Pilih masa permainan:</p>
-    <div class="btn-group">
-      <button type="button" class="btn" onclick="mulaGame(1)">1 Minit</button>
-      <button type="button" class="btn btn-o" onclick="mulaGame(2)">2 Minit</button>
-      <button type="button" class="btn" onclick="mulaGame(3)">3 Minit</button>
-    </div>
+    <p>Tangkap <b>nyamuk 🦟</b> & elak <b>tebuan 🐝</b>.<br>Pilih cara bermain:</p>
+    <button type="button" class="btn btn-big" onclick="bukaPilihanSolo()">🎮 Main Solo (1 Pemain)</button>
+    <button type="button" class="btn btn-b btn-big" style="margin-bottom:0" onclick="bukaPilihanOnline()">🌐 2 Pemain Online</button>
   </div>
 </div>
 
+<!-- 2. SKRIN PILIH MASA SOLO -->
+<div id="skrinSolo" class="overlay hidden">
+  <div class="card">
+    <h1>🎮 Main Solo</h1>
+    <p>Pilih masa permainan:</p>
+    <div class="btn-group">
+      <button type="button" class="btn" onclick="mulaSolo(1)">1 Minit</button>
+      <button type="button" class="btn btn-o" onclick="mulaSolo(2)">2 Minit</button>
+      <button type="button" class="btn" onclick="mulaSolo(3)">3 Minit</button>
+    </div>
+    <button type="button" class="btn btn-g" style="width:100%;margin-top:8px" onclick="kembaliMenu()">⬅️ Kembali</button>
+  </div>
+</div>
+
+<!-- 3. SKRIN PILIHAN ONLINE (HOST / JOIN) -->
+<div id="skrinOnline" class="overlay hidden">
+  <div class="card">
+    <h1>🌐 2 Pemain Online</h1>
+    <p>Seorang cipta bilik, seorang lagi masukkan kod:</p>
+    <button type="button" class="btn btn-b btn-big" onclick="bukaHost()">🏠 Cipta Bilik</button>
+    <button type="button" class="btn btn-o btn-big" onclick="bukaJoin()">🔗 Sertai Bilik</button>
+    <button type="button" class="btn btn-g" style="width:100%" onclick="kembaliMenu()">⬅️ Kembali</button>
+  </div>
+</div>
+
+<!-- 4. SKRIN HOST (CIPTA BILIK) -->
+<div id="skrinHost" class="overlay hidden">
+  <div class="card">
+    <h1>🏠 Cipta Bilik</h1>
+    <p>Berikan kod 4-angka ini kepada pemain kedua:</p>
+    <div class="kod-box" id="paparKod">....</div>
+    <div class="status" id="statusHost">Menjana kod bilik...</div>
+    <div id="pilihMasaHost" class="hidden" style="margin-top:12px">
+      <p style="margin-bottom:8px;font-weight:bold">Pemain 2 sudah masuk! Pilih masa:</p>
+      <div class="btn-group">
+        <button type="button" class="btn" onclick="mulaMultiplayerHost(1)">1 Min</button>
+        <button type="button" class="btn btn-o" onclick="mulaMultiplayerHost(2)">2 Min</button>
+        <button type="button" class="btn" onclick="mulaMultiplayerHost(3)">3 Min</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-g" style="width:100%;margin-top:10px" onclick="batalOnline()">Batal</button>
+  </div>
+</div>
+
+<!-- 5. SKRIN JOIN (SERTAI BILIK) -->
+<div id="skrinJoin" class="overlay hidden">
+  <div class="card">
+    <h1>🔗 Sertai Bilik</h1>
+    <p>Masukkan kod 4-angka daripada rakan:</p>
+    <input type="tel" id="inputKod" maxlength="4" placeholder="1234">
+    <button type="button" class="btn btn-b" style="width:100%" onclick="sambungBilik()">Masuk Bilik 🚀</button>
+    <div class="status" id="statusJoin"></div>
+    <button type="button" class="btn btn-g" style="width:100%;margin-top:10px" onclick="batalOnline()">Batal</button>
+  </div>
+</div>
+
+<!-- 6. SKRIN TAMAT -->
 <div id="skrinTamat" class="overlay hidden">
   <div class="card">
     <h1 id="tajukTamat">Masa Tamat!</h1>
-    <p>Jumlah nyamuk ditangkap:</p>
-    <div style="font-size:42px;font-weight:bold;color:#ff5722;margin-bottom:20px">🦟 <span id="skorAkhir">0</span></div>
-    <button type="button" class="btn" style="width:100%" onclick="kembaliMenu()">Main Semula 🔄</button>
+    <p id="keputusanTeks">Jumlah nyamuk ditangkap:</p>
+    <div id="paparSkorAkhir" style="font-size:32px;font-weight:bold;color:#ff5722;margin-bottom:18px">🦟 0</div>
+    <button type="button" class="btn" style="width:100%" onclick="kembaliMenu()">Menu Utama 🔄</button>
   </div>
 </div>
 
 <canvas id="c"></canvas>
 <script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),skorEl=document.getElementById('skor'),masaEl=document.getElementById('masa'),nyawaEl=document.getElementById('nyawa');
-let w,h,skor=0,nyawa=3,bakiSaat=60,sedangMain=false,timerInt=null,laguInt=null,muzikOn=true,notaIdx=0;
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let w,h,sedangMain=false,timerInt=null,laguInt=null,syncInt=null,muzikOn=true,notaIdx=0;
 let audioCtx=null;
-const cicak={x:0,y:0,angle:-Math.PI/2,tail:0,sakit:0},lidah={active:false,len:0,max:0,out:true,speed:38};
-let serangga=[],popups=[];
 
-function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;cicak.x=w/2;cicak.y=h/2}
+let mod='solo';
+let peer=null,conn=null,kodBilik='';
+const VW=1000,VH=1000;
+
+const p1={x:350,y:500,angle:-Math.PI/2,tail:0,sakit:0,skor:0,nyawa:3,lidah:{active:false,len:0,max:0,out:true}};
+const p2={x:650,y:500,angle:-Math.PI/2,tail:0,sakit:0,skor:0,nyawa:3,lidah:{active:false,len:0,max:0,out:true}};
+let bakiSaat=60,serangga=[],popups=[];
+
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight}
 window.addEventListener('resize',resize);resize();
+
+function sembunyiSemuaSkrin(){
+  ['skrinMula','skrinSolo','skrinOnline','skrinHost','skrinJoin','skrinTamat'].forEach(id=>{
+    document.getElementById(id).classList.add('hidden');
+  });
+}
+
+function bukaPilihanSolo(){initAudio();sembunyiSemuaSkrin();document.getElementById('skrinSolo').classList.remove('hidden')}
+function bukaPilihanOnline(){initAudio();sembunyiSemuaSkrin();document.getElementById('skrinOnline').classList.remove('hidden')}
 
 function initAudio(){
   try{
@@ -107,7 +185,7 @@ function mulaLagu(){
         const o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.connect(g);g.connect(audioCtx.destination);o.type='sine';
         o.frequency.setValueAtTime(n.f,audioCtx.currentTime);
-        g.gain.setValueAtTime(.08,audioCtx.currentTime);
+        g.gain.setValueAtTime(.07,audioCtx.currentTime);
         g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+n.d);
         o.start();o.stop(audioCtx.currentTime+n.d);
       }catch(e){}
@@ -120,98 +198,301 @@ function toggleMuzik(){muzikOn=!muzikOn;document.getElementById('btnMuzik').inne
 
 function ciptaSerangga(jenis){
   let x,y;
-  do{x=40+Math.random()*(w-80);y=90+Math.random()*(h-140)}while(Math.hypot(x-cicak.x,y-cicak.y)<110);
-  serangga.push({jenis,x,y,vx:(Math.random()-.5)*(jenis==='tebuan'?3.4:2.4),vy:(Math.random()-.5)*(jenis==='tebuan'?3.4:2.4),wing:0});
+  do{
+    x=60+Math.random()*(VW-120);
+    y=120+Math.random()*(VH-180);
+  }while(Math.hypot(x-p1.x,y-p1.y)<130||(mod!=='solo'&&Math.hypot(x-p2.x,y-p2.y)<130));
+  serangga.push({jenis,x,y,vx:(Math.random()-.5)*(jenis==='tebuan'?4.5:3.2),vy:(Math.random()-.5)*(jenis==='tebuan'?4.5:3.2),wing:0});
 }
 
-function mulaGame(minit){
+function resetPemain(p,x,y){
+  p.x=x;p.y=y;p.angle=-Math.PI/2;p.sakit=0;p.skor=0;p.nyawa=3;
+  p.lidah={active:false,len:0,max:0,out:true};
+}
+
+function mulaSolo(minit){
+  initAudio();mod='solo';
+  resetPemain(p1,500,500);
+  document.getElementById('uiP2').classList.add('hidden');
+  mulakanSesi(minit);
+}
+
+function tutupPeer(){
+  clearInterval(syncInt);
+  if(conn){try{conn.close()}catch(e){}conn=null}
+  if(peer){try{peer.destroy()}catch(e){}peer=null}
+}
+
+function bukaHost(){
+  initAudio();tutupPeer();
+  sembunyiSemuaSkrin();
+  document.getElementById('skrinHost').classList.remove('hidden');
+  document.getElementById('pilihMasaHost').classList.add('hidden');
+  document.getElementById('statusHost').innerText='Menjana kod bilik...';
+  kodBilik=String(Math.floor(1000+Math.random()*9000));
+  document.getElementById('paparKod').innerText=kodBilik;
+
+  peer=new Peer('cicak-my-'+kodBilik);
+  peer.on('open',()=>{
+    document.getElementById('statusHost').innerText='Menunggu pemain kedua masuk...';
+  });
+  peer.on('connection',c=>{
+    conn=c;mod='host';
+    document.getElementById('statusHost').innerText='✅ Pemain 2 berjaya masuk!';
+    document.getElementById('pilihMasaHost').classList.remove('hidden');
+    setupConnHost();
+  });
+  peer.on('error',()=>{
+    document.getElementById('statusHost').innerText='Ralat sambungan. Cuba lagi.';
+  });
+}
+
+function bukaJoin(){
+  initAudio();tutupPeer();
+  sembunyiSemuaSkrin();
+  document.getElementById('skrinJoin').classList.remove('hidden');
+  document.getElementById('inputKod').value='';
+  document.getElementById('statusJoin').innerText='';
+}
+
+function sambungBilik(){
   initAudio();
-  skor=0;nyawa=3;bakiSaat=minit*60;sedangMain=true;serangga=[];popups=[];lidah.active=false;cicak.sakit=0;
-  skorEl.innerText=skor;kemaskiniNyawa();kemaskiniMasa();
-  document.getElementById('skrinMula').classList.add('hidden');
-  document.getElementById('skrinTamat').classList.add('hidden');
-  for(let i=0;i<5;i++)ciptaSerangga('nyamuk');
-  for(let i=0;i<3;i++)ciptaSerangga('tebuan');
+  const kod=document.getElementById('inputKod').value.trim();
+  if(kod.length!==4){document.getElementById('statusJoin').innerText='Sila masukkan 4 angka.';return}
+  document.getElementById('statusJoin').innerText='Menyambung ke bilik '+kod+'...';
+  tutupPeer();
+  peer=new Peer();
+  peer.on('open',()=>{
+    conn=peer.connect('cicak-my-'+kod);
+    conn.on('open',()=>{
+      mod='guest';
+      document.getElementById('statusJoin').innerText='✅ Berjaya masuk! Menunggu Host mula...';
+    });
+    setupConnGuest();
+    conn.on('error',()=>{document.getElementById('statusJoin').innerText='Gagal menyambung.'});
+  });
+  peer.on('error',()=>{document.getElementById('statusJoin').innerText='Kod bilik tidak dijumpai.'});
+}
+
+function batalOnline(){
+  tutupPeer();
+  sembunyiSemuaSkrin();
+  document.getElementById('skrinOnline').classList.remove('hidden');
+}
+
+function setupConnHost(){
+  conn.on('data',data=>{
+    if(data.type==='tembak'&&sedangMain&&!p2.lidah.active){
+      p2.angle=data.angle;
+      p2.lidah={active:true,len:0,max:data.max,out:true};
+    }
+  });
+  conn.on('close',()=>{if(sedangMain)tamatGame('Pemain 2 Terputus Sambungan!')});
+}
+
+function setupConnGuest(){
+  conn.on('data',data=>{
+    if(data.type==='mula'){
+      sembunyiSemuaSkrin();
+      document.getElementById('uiP2').classList.remove('hidden');
+      sedangMain=true;bakiSaat=data.saat;serangga=[];popups=[];
+      resetPemain(p1,320,520);resetPemain(p2,680,520);
+      kemaskiniUI();mulaLagu();
+    }else if(data.type==='state'){
+      bakiSaat=data.saat;
+      Object.assign(p1,data.p1);
+      Object.assign(p2,data.p2);
+      serangga=data.serangga;
+      kemaskiniUI();
+    }else if(data.type==='kesan'){
+      bunyiKesan(data.jenis);
+      popups.push({x:data.x,y:data.y,a:1,teks:data.teks,warna:data.warna});
+    }else if(data.type==='tamat'){
+      p1.skor=data.s1;p2.skor=data.s2;
+      paparSkrinTamat(data.sebab);
+    }
+  });
+  conn.on('close',()=>{if(sedangMain)tamatGame('Host Terputus Sambungan!')});
+}
+
+function mulaMultiplayerHost(minit){
+  initAudio();
+  sembunyiSemuaSkrin();
+  document.getElementById('uiP2').classList.remove('hidden');
+  resetPemain(p1,320,520);
+  resetPemain(p2,680,520);
+  mulakanSesi(minit);
+  if(conn&&conn.open)conn.send({type:'mula',saat:bakiSaat});
+
+  clearInterval(syncInt);
+  syncInt=setInterval(()=>{
+    if(sedangMain&&conn&&conn.open){
+      conn.send({type:'state',saat:bakiSaat,p1,p2,serangga});
+    }
+  },45);
+}
+
+function mulakanSesi(minit){
+  bakiSaat=minit*60;sedangMain=true;serangga=[];popups=[];
+  kemaskiniUI();
+  sembunyiSemuaSkrin();
+  const jumNyamuk=mod==='solo'?5:7;
+  const jumTebuan=mod==='solo'?3:4;
+  for(let i=0;i<jumNyamuk;i++)ciptaSerangga('nyamuk');
+  for(let i=0;i<jumTebuan;i++)ciptaSerangga('tebuan');
   mulaLagu();
   clearInterval(timerInt);
-  timerInt=setInterval(()=>{if(!sedangMain)return;bakiSaat--;kemaskiniMasa();if(bakiSaat<=0)tamatGame('Masa Tamat! ⏰')},1000);
+  timerInt=setInterval(()=>{
+    if(!sedangMain)return;
+    bakiSaat--;kemaskiniUI();
+    if(bakiSaat<=0)tamatGame('Masa Tamat! ⏰');
+  },1000);
 }
 
-function kemaskiniMasa(){masaEl.innerText=`${String(Math.floor(bakiSaat/60)).padStart(2,'0')}:${String(bakiSaat%60).padStart(2,'0')}`}
-function kemaskiniNyawa(){nyawaEl.innerText='❤️'.repeat(nyawa)+'🖤'.repeat(3-nyawa)}
+function kemaskiniUI(){
+  document.getElementById('masa').innerText=`${String(Math.floor(bakiSaat/60)).padStart(2,'0')}:${String(bakiSaat%60).padStart(2,'0')}`;
+  document.getElementById('skor1').innerText=p1.skor;
+  document.getElementById('nyawa1').innerText='❤️'.repeat(Math.max(0,p1.nyawa))+'🖤'.repeat(Math.max(0,3-p1.nyawa));
+  if(mod!=='solo'){
+    document.getElementById('skor2').innerText=p2.skor;
+    document.getElementById('nyawa2').innerText='❤️'.repeat(Math.max(0,p2.nyawa))+'🖤'.repeat(Math.max(0,3-p2.nyawa));
+  }
+}
 
 function tamatGame(sebab){
-  sedangMain=false;clearInterval(timerInt);clearInterval(laguInt);
+  if(mod==='host'&&conn&&conn.open){
+    conn.send({type:'tamat',sebab,s1:p1.skor,s2:p2.skor});
+  }
+  paparSkrinTamat(sebab);
+}
+
+function paparSkrinTamat(sebab){
+  sedangMain=false;clearInterval(timerInt);clearInterval(laguInt);clearInterval(syncInt);
   document.getElementById('tajukTamat').innerText=sebab;
-  document.getElementById('skorAkhir').innerText=skor;
+  if(mod==='solo'){
+    document.getElementById('keputusanTeks').innerText='Jumlah nyamuk ditangkap:';
+    document.getElementById('paparSkorAkhir').innerText=`🦟 ${p1.skor}`;
+  }else{
+    let pemenang='Seri! 🤝';
+    if(p1.nyawa<=0&&p2.nyawa>0)pemenang='🔵 Pemain 2 Menang!';
+    else if(p2.nyawa<=0&&p1.nyawa>0)pemenang='🟢 Pemain 1 Menang!';
+    else if(p1.skor>p2.skor)pemenang='🟢 Pemain 1 Menang!';
+    else if(p2.skor>p1.skor)pemenang='🔵 Pemain 2 Menang!';
+    document.getElementById('keputusanTeks').innerText=pemenang;
+    document.getElementById('paparSkorAkhir').innerHTML=`🟢 ${p1.skor} &nbsp;vs&nbsp; 🔵 ${p2.skor}`;
+  }
+  sembunyiSemuaSkrin();
   document.getElementById('skrinTamat').classList.remove('hidden');
 }
 
 function kembaliMenu(){
-  document.getElementById('skrinTamat').classList.add('hidden');
+  tutupPeer();
+  sembunyiSemuaSkrin();
   document.getElementById('skrinMula').classList.remove('hidden');
 }
 
 canvas.addEventListener('pointerdown',e=>{
-  if(!sedangMain||lidah.active)return;
+  if(!sedangMain)return;
   initAudio();
-  const dx=e.clientX-cicak.x,dy=e.clientY-cicak.y;
-  cicak.angle=Math.atan2(dy,dx);lidah.active=true;lidah.out=true;lidah.len=0;lidah.max=Math.hypot(dx,dy);
+  const vx=(e.clientX/w)*VW,vy=(e.clientY/h)*VH;
+  if(mod==='guest'){
+    if(p2.lidah.active||p2.nyawa<=0)return;
+    const dx=vx-p2.x,dy=vy-p2.y;
+    const angle=Math.atan2(dy,dx),max=Math.hypot(dx,dy);
+    if(conn&&conn.open)conn.send({type:'tembak',angle,max});
+  }else{
+    if(p1.lidah.active||p1.nyawa<=0)return;
+    const dx=vx-p1.x,dy=vy-p1.y;
+    p1.angle=Math.atan2(dy,dx);
+    p1.lidah={active:true,len:0,max:Math.hypot(dx,dy),out:true};
+  }
 });
+
+function kemaskiniLidah(p,label){
+  if(!p.lidah.active)return;
+  const speed=48;
+  p.lidah.len+=p.lidah.out?speed:-speed*1.3;
+  if(p.lidah.len>=p.lidah.max){p.lidah.len=p.lidah.max;p.lidah.out=false}
+  if(p.lidah.len<=0){p.lidah.len=0;p.lidah.active=false}
+
+  const tx=p.x+Math.cos(p.angle)*(45+p.lidah.len);
+  const ty=p.y+Math.sin(p.angle)*(45+p.lidah.len);
+
+  for(let i=serangga.length-1;i>=0;i--){
+    const s=serangga[i];
+    if(Math.hypot(tx-s.x,ty-s.y)<45){
+      const jenis=s.jenis;serangga.splice(i,1);p.lidah.out=false;
+      if(jenis==='nyamuk'){
+        p.skor++;bunyiKesan('hap');
+        const info={x:s.x,y:s.y,a:1,teks:`${label} Hap! 😋`,warna:'#4caf50'};
+        popups.push(info);
+        if(mod==='host'&&conn&&conn.open)conn.send({type:'kesan',jenis:'hap',...info});
+        setTimeout(()=>{if(sedangMain)ciptaSerangga('nyamuk')},600);
+      }else{
+        p.nyawa--;p.sakit=20;bunyiKesan('aduss');
+        const info={x:s.x,y:s.y,a:1,teks:`${label} Aduss! 😵`,warna:'#d32f2f'};
+        popups.push(info);
+        if(mod==='host'&&conn&&conn.open)conn.send({type:'kesan',jenis:'aduss',...info});
+        if(p.nyawa<=0){
+          setTimeout(()=>tamatGame(`${label} Kena Sengat Tebuan! 🐝`),400);
+        }else{
+          setTimeout(()=>{if(sedangMain)ciptaSerangga('tebuan')},1000);
+        }
+      }
+      kemaskiniUI();
+      break;
+    }
+  }
+}
+
+function lukisCicak(p,warnaUtama,warnaKepala,warnaKaki){
+  const sx=w/VW,sy=h/VH;
+  if(p.lidah.active){
+    const x1=(p.x+Math.cos(p.angle)*45)*sx,y1=(p.y+Math.sin(p.angle)*45)*sy;
+    const x2=(p.x+Math.cos(p.angle)*(45+p.lidah.len))*sx,y2=(p.y+Math.sin(p.angle)*(45+p.lidah.len))*sy;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle='#ff5252';ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke();
+    ctx.fillStyle='#ff1744';ctx.beginPath();ctx.arc(x2,y2,6,0,Math.PI*2);ctx.fill();
+  }
+  ctx.save();
+  let gx=0,gy=0;
+  if(p.sakit>0){p.sakit--;gx=(Math.random()-.5)*12;gy=(Math.random()-.5)*12}
+  ctx.translate(p.x*sx+gx,p.y*sy+gy);ctx.rotate(p.angle);p.tail+=.1;
+  const goyang=Math.sin(p.tail)*8;
+  ctx.strokeStyle=p.sakit>0?'#e53935':warnaKaki;ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(10,-14);ctx.lineTo(20,-28);ctx.moveTo(10,14);ctx.lineTo(20,28);ctx.moveTo(-16,-14);ctx.lineTo(-26,-28);ctx.moveTo(-16,14);ctx.lineTo(-26,28);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-22,0);ctx.quadraticCurveTo(-50,goyang,-78,-goyang);ctx.strokeStyle=p.sakit>0?'#ef5350':warnaUtama;ctx.lineWidth=9;ctx.stroke();
+  ctx.fillStyle=p.sakit>0?'#ef5350':warnaUtama;ctx.beginPath();ctx.ellipse(0,0,28,16,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=p.sakit>0?'#ef9a9a':warnaKepala;ctx.beginPath();ctx.ellipse(26,0,16,13,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(30,-9,5,0,Math.PI*2);ctx.arc(30,9,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(32,-9,2.5,0,Math.PI*2);ctx.arc(32,9,2.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
 
 function loop(){
   ctx.clearRect(0,0,w,h);
-  if(sedangMain&&lidah.active){
-    lidah.len+=lidah.out?lidah.speed:-lidah.speed*1.3;
-    if(lidah.len>=lidah.max){lidah.len=lidah.max;lidah.out=false}
-    if(lidah.len<=0){lidah.len=0;lidah.active=false}
-    const sx=cicak.x+Math.cos(cicak.angle)*38,sy=cicak.y+Math.sin(cicak.angle)*38;
-    const tx=cicak.x+Math.cos(cicak.angle)*(38+lidah.len),ty=cicak.y+Math.sin(cicak.angle)*(38+lidah.len);
-    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.strokeStyle='#ff5252';ctx.lineWidth=8;ctx.lineCap='round';ctx.stroke();
-    ctx.fillStyle='#ff1744';ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.fill();
+  const sx=w/VW,sy=h/VH;
 
-    for(let i=serangga.length-1;i>=0;i--){
-      const s=serangga[i];
-      if(Math.hypot(tx-s.x,ty-s.y)<36){
-        const jenis=s.jenis;serangga.splice(i,1);lidah.out=false;
-        if(jenis==='nyamuk'){
-          skor++;skorEl.innerText=skor;bunyiKesan('hap');
-          popups.push({x:s.x,y:s.y,a:1,teks:'Happp! 😋',warna:'#4caf50'});
-          setTimeout(()=>{if(sedangMain)ciptaSerangga('nyamuk')},600);
-        }else{
-          nyawa--;kemaskiniNyawa();cicak.sakit=20;bunyiKesan('aduss');
-          popups.push({x:s.x,y:s.y,a:1,teks:'Aduss! 😵',warna:'#d32f2f'});
-          if(nyawa<=0)setTimeout(()=>tamatGame('Kena Sengat Tebuan! 🐝'),400);
-          else setTimeout(()=>{if(sedangMain)ciptaSerangga('tebuan')},1000);
-        }
-        break;
-      }
-    }
+  if(sedangMain&&mod!=='guest'){
+    kemaskiniLidah(p1,mod==='solo'?'':'🟢');
+    if(mod==='host')kemaskiniLidah(p2,'🔵');
+
+    serangga.forEach(s=>{
+      s.vx+=(Math.random()-.5)*.6;s.vy+=(Math.random()-.5)*.6;
+      const maxSp=s.jenis==='tebuan'?4.2:3.2,sp=Math.hypot(s.vx,s.vy);
+      if(sp>maxSp){s.vx=(s.vx/sp)*maxSp;s.vy=(s.vy/sp)*maxSp}
+      s.x+=s.vx;s.y+=s.vy;
+      if(s.x<40||s.x>VW-40)s.vx*=-1;
+      if(s.y<110||s.y>VH-50)s.vy*=-1;
+    });
   }
 
-  ctx.save();
-  let gx=0,gy=0;
-  if(cicak.sakit>0){cicak.sakit--;gx=(Math.random()-.5)*14;gy=(Math.random()-.5)*14}
-  ctx.translate(cicak.x+gx,cicak.y+gy);ctx.rotate(cicak.angle);cicak.tail+=.1;
-  const goyang=Math.sin(cicak.tail)*8;
-  ctx.strokeStyle=cicak.sakit>0?'#e53935':'#689f38';ctx.lineWidth=7;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(10,-15);ctx.lineTo(22,-32);ctx.moveTo(10,15);ctx.lineTo(22,32);ctx.moveTo(-18,-15);ctx.lineTo(-28,-32);ctx.moveTo(-18,15);ctx.lineTo(-28,32);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-55,goyang,-85,-goyang);ctx.strokeStyle=cicak.sakit>0?'#ef5350':'#8bc34a';ctx.lineWidth=10;ctx.stroke();
-  ctx.fillStyle=cicak.sakit>0?'#ef5350':'#8bc34a';ctx.beginPath();ctx.ellipse(0,0,32,18,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#9ccc65';ctx.beginPath();ctx.ellipse(30,0,18,15,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(34,-10,6,0,Math.PI*2);ctx.arc(34,10,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(36,-10,3,0,Math.PI*2);ctx.arc(36,10,3,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+  lukisCicak(p1,'#8bc34a','#9ccc65','#689f38');
+  if(mod!=='solo')lukisCicak(p2,'#2196f3','#64b5f6','#1565c0');
 
   if(sedangMain){
     serangga.forEach(s=>{
-      s.vx+=(Math.random()-.5)*.45;s.vy+=(Math.random()-.5)*.45;
-      const maxSp=s.jenis==='tebuan'?3.2:2.4,sp=Math.hypot(s.vx,s.vy);
-      if(sp>maxSp){s.vx=(s.vx/sp)*maxSp;s.vy=(s.vy/sp)*maxSp}
-      s.x+=s.vx;s.y+=s.vy;
-      if(s.x<30||s.x>w-30)s.vx*=-1;if(s.y<85||s.y>h-40)s.vy*=-1;
-      s.wing+=.7;const wf=Math.sin(s.wing)*8;
-      ctx.save();ctx.translate(s.x,s.y);
+      s.wing=(s.wing||0)+.7;const wf=Math.sin(s.wing)*8;
+      ctx.save();ctx.translate(s.x*sx,s.y*sy);
       ctx.fillStyle='rgba(200,235,255,.85)';ctx.beginPath();ctx.ellipse(-7,-6,11,5+wf*.3,-.4,0,Math.PI*2);ctx.ellipse(7,-6,11,5+wf*.3,.4,0,Math.PI*2);ctx.fill();
       if(s.jenis==='nyamuk'){ctx.fillStyle='#333';ctx.beginPath();ctx.ellipse(0,2,5,9,0,0,Math.PI*2);ctx.fill()}
       else{ctx.fillStyle='#ffca28';ctx.beginPath();ctx.ellipse(0,2,8,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#212121';ctx.fillRect(-7,-1,14,3);ctx.fillRect(-6,5,12,3);ctx.beginPath();ctx.moveTo(-3,13);ctx.lineTo(3,13);ctx.lineTo(0,19);ctx.fill()}
@@ -222,9 +503,9 @@ function loop(){
   }
 
   for(let i=popups.length-1;i>=0;i--){
-    const p=popups[i];p.y-=1.5;p.a-=.022;
-    ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.font='bold 26px sans-serif';ctx.fillStyle=p.warna;
-    ctx.fillText(p.teks,p.x-45,p.y);ctx.restore();
+    const p=popups[i];p.y-=2;p.a-=.022;
+    ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.font='bold 22px sans-serif';ctx.fillStyle=p.warna;
+    ctx.fillText(p.teks,p.x*sx-40,p.y*sy);ctx.restore();
     if(p.a<=0)popups.splice(i,1);
   }
   requestAnimationFrame(loop);
