@@ -117,6 +117,10 @@ function ciptaSerangga(jenis){
 }
 
 function mulaGame(minit){
+  if ('speechSynthesis' in window) {
+  const unlock = new SpeechSynthesisUtterance('');
+  window.speechSynthesis.speak(unlock);
+}
   if(audioCtx.state==='suspended')audioCtx.resume();
   skor=0;nyawa=3;bakiSaat=minit*60;sedangMain=true;serangga=[];popups=[];lidah.active=false;cicak.sakit=0;
   skorEl.innerText=skor;kemaskiniNyawa();kemaskiniMasa();
