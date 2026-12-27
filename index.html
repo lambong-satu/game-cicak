@@ -68,12 +68,22 @@ function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerH
 window.addEventListener('resize',resize);resize();
 
 const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-function cakap(teks,pic){
-  if('speechSynthesis'in window){
-    window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(teks);u.lang='ms-MY';u.rate=1.2;u.pitch=pic;
-    window.speechSynthesis.speak(u);
-  }
+unction bunyiKesan(jenis){
+  if(!muzikOn)return;
+  try{
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    if(jenis==='hap'){
+      o.type='triangle';o.frequency.setValueAtTime(350,now);o.frequency.exponentialRampToValueAtTime(850,now+.14);
+      g.gain.setValueAtTime(.25,now);g.gain.exponentialRampToValueAtTime(.01,now+.15);
+      o.start(now);o.stop(now+.15);
+    }else{
+      o.type='sawtooth';o.frequency.setValueAtTime(320,now);o.frequency.linearRampToValueAtTime(110,now+.35);
+      g.gain.setValueAtTime(.25,now);g.gain.exponentialRampToValueAtTime(.01,now+.36);
+      o.start(now);o.stop(now+.36);
+    }
+  }catch(e){}
 }
 
 const melodi=[{f:392,d:.3},{f:330,d:.3},{f:392,d:.3},{f:330,d:.3},{f:392,d:.3},{f:440,d:.3},{f:392,d:.6},{f:349,d:.3},{f:294,d:.3},{f:349,d:.3},{f:294,d:.3},{f:349,d:.3},{f:392,d:.3},{f:349,d:.6},{f:330,d:.3},{f:262,d:.3},{f:330,d:.3},{f:262,d:.3},{f:330,d:.3},{f:392,d:.3},{f:349,d:.6},{f:392,d:.5},{f:0,d:.2},{f:294,d:.3},{f:330,d:.3},{f:349,d:.3},{f:330,d:.3},{f:262,d:.8}];
@@ -155,12 +165,12 @@ function loop(){
       const s=serangga[i];
       if(Math.hypot(tx-s.x,ty-s.y)<36){
         const jenis=s.jenis;serangga.splice(i,1);lidah.out=false;
-        if(jenis==='nyamuk'){
-          skor++;skorEl.innerText=skor;cakap('Hap!',1.4);
+                if(jenis==='nyamuk'){
+          skor++;skorEl.innerText=skor;bunyiKesan('hap');
           popups.push({x:s.x,y:s.y,a:1,teks:'Happp! 😋',warna:'#4caf50'});
           setTimeout(()=>{if(sedangMain)ciptaSerangga('nyamuk')},600);
         }else{
-          nyawa--;kemaskiniNyawa();cicak.sakit=20;cakap('Aduss!',1.1);
+          nyawa--;kemaskiniNyawa();cicak.sakit=20;bunyiKesan('aduss');
           popups.push({x:s.x,y:s.y,a:1,teks:'Aduss! 😵',warna:'#d32f2f'});
           if(nyawa<=0)setTimeout(()=>tamatGame('Kena Sengat Tebuan! 🐝'),400);
           else setTimeout(()=>{if(sedangMain)ciptaSerangga('tebuan')},1000);
