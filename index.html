@@ -14,15 +14,25 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 #ui{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:6px}
 .badge{background:rgba(255,255,255,.95);padding:8px 14px;border-radius:20px;font-size:18px;font-weight:bold;color:#4a3b2c;box-shadow:0 3px 8px rgba(0,0,0,.1);border:2px solid #8bc34a}
 #btnMuzik{pointer-events:auto;cursor:pointer;background:#fff;border:2px solid #ff9800;border-radius:50%;width:42px;height:42px;font-size:20px}
-.overlay{position:absolute;inset:0;background:rgba(244,235,217,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center}
+.overlay{position:absolute;inset:0;background:rgba(244,235,217,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center;overflow-y:auto}
 .card{background:#fff;padding:25px;border-radius:25px;box-shadow:0 10px 25px rgba(0,0,0,.15);border:4px solid #8bc34a;max-width:360px;width:100%}
 h1{color:#558b2f;font-size:26px;margin-bottom:10px}
 p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
 .btn-group{display:flex;gap:10px;justify-content:center}
 .btn{background:#8bc34a;color:#fff;border:none;padding:14px 10px;font-size:17px;font-weight:bold;border-radius:15px;cursor:pointer;box-shadow:0 4px 0 #689f38;flex:1;-webkit-tap-highlight-color:transparent}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #689f38}
+.btn:disabled{opacity:.5}
 .btn-o{background:#ff9800;box-shadow:0 4px 0 #e65100}
+.btn-s{padding:8px 6px;font-size:15px}
+.btn-off{background:#cfd8c0;box-shadow:0 4px 0 #aab597}
 .hidden{display:none!important}
+#inputNama{width:100%;padding:10px;font-size:16px;border-radius:10px;border:2px solid #8bc34a;margin-bottom:10px;user-select:text;-webkit-user-select:text}
+.senarai{list-style:none;text-align:left;margin:0 0 15px;color:#5d4037;font-size:16px}
+.senarai li{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-bottom:1px dashed #e0d4be}
+.senarai li.saya{background:#fff3cd;border-radius:8px;font-weight:bold}
+.senarai .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tajukRank{color:#e65100;font-size:18px;font-weight:bold;margin:6px 0}
+#mesejRank{font-size:14px;color:#8d6e63;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -43,20 +53,135 @@ p{color:#5d4037;font-size:16px;margin-bottom:20px;line-height:1.4}
       <button type="button" class="btn btn-o" onclick="mulaGame(2)">2 Minit</button>
       <button type="button" class="btn" onclick="mulaGame(3)">3 Minit</button>
     </div>
+    <button type="button" class="btn btn-o" style="width:100%;margin-top:14px" onclick="bukaRanking()">🏆 Ranking Top 10</button>
   </div>
 </div>
 
 <div id="skrinTamat" class="overlay hidden">
   <div class="card">
     <h1 id="tajukTamat">Masa Tamat!</h1>
-    <p>Jumlah nyamuk ditangkap:</p>
-    <div style="font-size:42px;font-weight:bold;color:#ff5722;margin-bottom:20px">🦟 <span id="skorAkhir">0</span></div>
+    <p style="margin-bottom:6px">Jumlah nyamuk ditangkap:</p>
+    <div style="font-size:42px;font-weight:bold;color:#ff5722;margin-bottom:12px">🦟 <span id="skorAkhir">0</span></div>
+
+    <div id="borangNama">
+      <input id="inputNama" maxlength="12" placeholder="Nama samaran (2-12 huruf)" autocomplete="off">
+      <button type="button" id="btnSimpan" class="btn btn-o" style="width:100%;margin-bottom:10px" onclick="hantarSkor()">Simpan Skor 🏆</button>
+    </div>
+    <div id="mesejRank"></div>
+    <div class="tajukRank" id="tajukTop">🏆 Top 10</div>
+    <ol class="senarai" id="senaraiTop"></ol>
+
     <button type="button" class="btn" style="width:100%" onclick="kembaliMenu()">Main Semula 🔄</button>
   </div>
 </div>
 
+<div id="skrinRanking" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Ranking Top 10</h1>
+    <div class="btn-group" style="margin-bottom:12px">
+      <button type="button" class="btn btn-s" id="tab1" onclick="tukarTab(1)">1 Minit</button>
+      <button type="button" class="btn btn-s" id="tab2" onclick="tukarTab(2)">2 Minit</button>
+      <button type="button" class="btn btn-s" id="tab3" onclick="tukarTab(3)">3 Minit</button>
+    </div>
+    <ol class="senarai" id="senaraiRank"></ol>
+    <button type="button" class="btn" style="width:100%" onclick="tutupRanking()">Kembali</button>
+  </div>
+</div>
+
 <canvas id="c"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ===== KONFIGURASI SUPABASE (tukar dua baris ini) ===== */
+const SUPABASE_URL='https://sychmdfaycxijmcddefv.supabase.co';
+const SUPABASE_KEY='sb_publishable_GPfJ3Z7ZEA0mozf9BsNb2g_fsicRBqe';
+/* ====================================================== */
+
+let sb=null;
+try{
+  if(window.supabase&&!SUPABASE_URL.includes('XXXX')&&!SUPABASE_KEY.includes('TAMPAL')){
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  }
+}catch(e){sb=null}
+
+let minitSemasa=1,sudahSimpan=false;
+
+function paparSenarai(el,data,namaSaya){
+  el.innerHTML='';
+  if(!data||data.length===0){
+    const li=document.createElement('li');li.textContent='Belum ada skor. Jadilah yang pertama!';el.appendChild(li);return;
+  }
+  let tanda=false;
+  data.forEach((r,i)=>{
+    const li=document.createElement('li');
+    const kiri=document.createElement('span');kiri.className='nm';
+    const pingat=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
+    kiri.textContent=pingat+' '+r.nama;
+    const kanan=document.createElement('span');kanan.textContent='🦟 '+r.skor;
+    li.appendChild(kiri);li.appendChild(kanan);
+    if(namaSaya&&!tanda&&r.nama===namaSaya){li.classList.add('saya');tanda=true}
+    el.appendChild(li);
+  });
+}
+
+async function ambilTop(minit){
+  if(!sb)return null;
+  try{
+    const {data,error}=await sb.from('scores').select('nama,skor').eq('minit',minit)
+      .order('skor',{ascending:false}).order('created_at',{ascending:true}).limit(10);
+    if(error)return null;
+    return data;
+  }catch(e){return null}
+}
+
+async function muatTopTamat(namaSaya){
+  const el=document.getElementById('senaraiTop');
+  document.getElementById('tajukTop').innerText='🏆 Top 10 ('+minitSemasa+' Minit)';
+  if(!sb){el.innerHTML='';document.getElementById('mesejRank').innerText='Ranking belum disambungkan.';return}
+  el.innerHTML='<li>Memuatkan...</li>';
+  const data=await ambilTop(minitSemasa);
+  if(data===null){el.innerHTML='<li>Tidak dapat memuatkan ranking.</li>';return}
+  paparSenarai(el,data,namaSaya);
+}
+
+async function hantarSkor(){
+  if(sudahSimpan)return;
+  const mesej=document.getElementById('mesejRank');
+  if(!sb){mesej.innerText='Ranking belum disambungkan.';return}
+  const nama=document.getElementById('inputNama').value.trim();
+  if(nama.length<2){mesej.innerText='Masukkan nama sekurang-kurangnya 2 huruf.';return}
+  const btn=document.getElementById('btnSimpan');btn.disabled=true;mesej.innerText='Menyimpan...';
+  try{
+    const {error}=await sb.rpc('hantar_skor',{p_nama:nama,p_skor:skor,p_minit:minitSemasa});
+    if(error)throw error;
+    sudahSimpan=true;
+    localStorage.setItem('namaCicak',nama);
+    document.getElementById('borangNama').classList.add('hidden');
+    mesej.innerText='Skor disimpan! ✅';
+    muatTopTamat(nama);
+  }catch(e){
+    btn.disabled=false;mesej.innerText='Gagal simpan. Cuba lagi.';
+  }
+}
+
+function bukaRanking(){
+  document.getElementById('skrinMula').classList.add('hidden');
+  document.getElementById('skrinRanking').classList.remove('hidden');
+  tukarTab(1);
+}
+function tutupRanking(){
+  document.getElementById('skrinRanking').classList.add('hidden');
+  document.getElementById('skrinMula').classList.remove('hidden');
+}
+async function tukarTab(m){
+  [1,2,3].forEach(i=>document.getElementById('tab'+i).classList.toggle('btn-off',i!==m));
+  const el=document.getElementById('senaraiRank');
+  if(!sb){el.innerHTML='<li>Ranking belum disambungkan.</li>';return}
+  el.innerHTML='<li>Memuatkan...</li>';
+  const data=await ambilTop(m);
+  if(data===null){el.innerHTML='<li>Tidak dapat memuatkan ranking.</li>';return}
+  paparSenarai(el,data,localStorage.getItem('namaCicak'));
+}
+
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),skorEl=document.getElementById('skor'),masaEl=document.getElementById('masa'),nyawaEl=document.getElementById('nyawa');
 let w,h,skor=0,nyawa=3,bakiSaat=60,sedangMain=false,timerInt=null,laguInt=null,muzikOn=true,notaIdx=0;
 let audioCtx=null;
@@ -126,6 +251,7 @@ function ciptaSerangga(jenis){
 
 function mulaGame(minit){
   initAudio();
+  minitSemasa=minit;
   skor=0;nyawa=3;bakiSaat=minit*60;sedangMain=true;serangga=[];popups=[];lidah.active=false;cicak.sakit=0;
   skorEl.innerText=skor;kemaskiniNyawa();kemaskiniMasa();
   document.getElementById('skrinMula').classList.add('hidden');
@@ -141,10 +267,17 @@ function kemaskiniMasa(){masaEl.innerText=`${String(Math.floor(bakiSaat/60)).pad
 function kemaskiniNyawa(){nyawaEl.innerText='❤️'.repeat(nyawa)+'🖤'.repeat(3-nyawa)}
 
 function tamatGame(sebab){
+  if(!sedangMain)return;
   sedangMain=false;clearInterval(timerInt);clearInterval(laguInt);
   document.getElementById('tajukTamat').innerText=sebab;
   document.getElementById('skorAkhir').innerText=skor;
+  sudahSimpan=false;
+  document.getElementById('mesejRank').innerText='';
+  document.getElementById('btnSimpan').disabled=false;
+  document.getElementById('inputNama').value=localStorage.getItem('namaCicak')||'';
+  document.getElementById('borangNama').classList.toggle('hidden',!sb||skor<=0);
   document.getElementById('skrinTamat').classList.remove('hidden');
+  muatTopTamat(null);
 }
 
 function kembaliMenu(){
